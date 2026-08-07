@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+<meta name="theme-color" content="#7f1d1d" />
+<meta name="description" content="초언니만두전문점 V8 연동 모바일 퍼즐 웹게임. 만두 바구니를 찜기에 밀어 넣는 한 손 조작 창고 퍼즐." />
+<meta name="app-version" content="8.0" />
+<title>초언니 찜기 퍼즐 V8</title>
+<style>
+:root{
+  --red:#8f211d; --red2:#5f1110; --gold:#f2b84b; --cream:#fff4dc;
+  --paper:#fffaf0; --ink:#2b1711; --green:#2ea36d; --mint:#71d9b3;
+  --violet:#7356b6; --shadow:0 18px 55px rgba(37,8,5,.32);
+  --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#170806;color:#fff;
+  font-family:system-ui,-apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  touch-action:manipulation;overscroll-behavior:none}
+button,a{font:inherit;color:inherit}button{border:0}a{text-decoration:none}
+#app{position:relative;width:100%;height:100dvh;max-width:540px;min-height:560px;margin:0 auto;overflow:hidden;
+  background:radial-gradient(circle at 15% 8%,rgba(242,184,75,.22),transparent 26%),
+  radial-gradient(circle at 86% 88%,rgba(115,86,182,.22),transparent 30%),
+  linear-gradient(160deg,#87261e 0%,#4b1212 46%,#19090a 100%);box-shadow:0 0 70px #0009}
+#app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:
+  linear-gradient(45deg,transparent 48%,#ffe7a6 49%,#ffe7a6 51%,transparent 52%),
+  linear-gradient(-45deg,transparent 48%,#ffe7a6 49%,#ffe7a6 51%,transparent 52%);background-size:38px 38px}
+.screen{position:absolute;inset:0;display:none;z-index:2}.screen.active{display:flex}
+.btn{min-height:50px;border-radius:16px;padding:11px 15px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-weight:950;letter-spacing:-.025em;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.2),0 14px 28px rgba(0,0,0,.16);transition:.1s}
+.btn:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.btn-primary{background:linear-gradient(145deg,#ffe18a,#f2a934);color:#58120e}
+.btn-auto{background:linear-gradient(145deg,#8a68d1,#5a3ca2);color:#fff}
+.btn-soft{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#fff}
+.btn-green{background:linear-gradient(145deg,#62d8a9,#2b9968);color:#092e21}
+.icon-btn{width:48px;height:48px;border-radius:15px;background:rgba(25,8,10,.76);border:1px solid #ffffff25;color:#fff;
+  display:grid;place-items:center;font-size:19px;font-weight:950;cursor:pointer;backdrop-filter:blur(8px)}
+.icon-btn:active{transform:scale(.94)}
+.hidden{display:none!important}
+
+/* HOME */
+#home{align-items:center;justify-content:center;text-align:center;padding:calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));overflow:auto}
+.home-wrap{width:min(430px,100%);position:relative;z-index:2}
+.badge{display:inline-flex;padding:7px 11px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff21;color:#ffe4a5;
+  font-size:10px;font-weight:950;letter-spacing:.13em}
+.hero{height:170px;position:relative;margin:5px auto 2px;filter:drop-shadow(0 18px 18px #0006)}
+.steamer{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:190px;height:74px;border-radius:20px 20px 34px 34px;
+  background:linear-gradient(#b27139,#75401f);border:3px solid #e5b768;box-shadow:inset 0 10px 0 #d49b5d}
+.steamer:before{content:"";position:absolute;left:-10px;right:-10px;top:-13px;height:28px;border-radius:50%;background:#d7a15b;border:3px solid #f0ca84}
+.dumpling{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:125px;height:94px;background:linear-gradient(160deg,#fffef2,#f1d99b);
+  border:3px solid #e4b966;border-radius:52% 52% 43% 43% / 65% 65% 35% 35%;animation:float 2.6s ease-in-out infinite}
+.dumpling:before{content:"";position:absolute;left:11px;right:11px;top:-2px;height:37px;background:repeating-linear-gradient(90deg,transparent 0 9px,#b77b3255 10px 13px,transparent 14px 21px);clip-path:polygon(0 0,100% 0,84% 100%,16% 100%)}
+.dumpling .eye{position:absolute;top:53px;width:9px;height:12px;border-radius:50%;background:#4b2720}.dumpling .e1{left:38px}.dumpling .e2{right:38px}
+.dumpling .mouth{position:absolute;left:50%;top:66px;width:24px;height:12px;transform:translateX(-50%);border:3px solid #5a2920;border-top:0;border-radius:0 0 16px 16px}
+.steam{position:absolute;left:50%;top:7px;width:10px;height:45px;border-radius:50%;border-left:5px solid #fff8;filter:blur(.2px);animation:steam 2s ease-in-out infinite}
+.steam.s1{margin-left:-65px}.steam.s2{margin-left:47px;animation-delay:-.8s}.steam.s3{margin-left:-5px;top:-2px;animation-delay:-1.4s}
+@keyframes float{50%{transform:translate(-50%,-8px)}}@keyframes steam{0%{opacity:0;transform:translateY(14px) scale(.7)}50%{opacity:.85}100%{opacity:0;transform:translateY(-20px) translateX(8px) scale(1.2)}}
+#home h1{font-size:clamp(38px,11vw,61px);line-height:.92;margin:8px 0 8px;letter-spacing:-.075em;text-shadow:0 7px 20px #0006}
+#home h1 span{display:block;color:#ffd76e}.lead{font-size:14px;line-height:1.55;color:#f8e8e1;margin:0 auto 14px;max-width:380px;font-weight:700}
+.genre{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}.genre span{font-size:10px;font-weight:900;padding:5px 8px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff17}
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.home-actions .wide{grid-column:1/-1}
+.store-link{margin-top:10px;min-height:47px;border-radius:15px;background:linear-gradient(135deg,#b73029,#7c1919);border:1px solid #ffffff24;
+  display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:950;box-shadow:0 10px 24px #0004}
+.micro{margin-top:10px;font-size:10px;line-height:1.5;color:#dbc7c1}
+
+/* GAME */
+#game{flex-direction:column;background:linear-gradient(180deg,#481415 0%,#1a0a0b 100%)}
+.top{height:74px;padding:calc(8px + var(--safe-top)) 9px 5px;display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:start;z-index:3}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;min-width:0}.stat{height:48px;border-radius:13px;background:#1c0c0ddd;border:1px solid #ffffff22;backdrop-filter:blur(7px);padding:6px 8px;text-align:center}
+.stat small{font-size:8px;display:block;opacity:.65;letter-spacing:.08em;font-weight:900}.stat b{display:block;font-size:16px;line-height:1.2;white-space:nowrap}
+.board-wrap{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:8px 12px 7px}
+#board{--cols:7;--rows:7;width:min(100%,calc((100dvh - 238px) * var(--cols) / var(--rows)));max-width:500px;aspect-ratio:var(--cols)/var(--rows);
+  display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);gap:3px;padding:8px;border-radius:22px;
+  background:linear-gradient(145deg,#4a261c,#24110f);border:2px solid #ffffff22;box-shadow:0 18px 45px #0007,inset 0 1px #ffffff20;touch-action:none;user-select:none}
+.cell{position:relative;border-radius:9px;background:linear-gradient(145deg,#f2d4a0,#d9ac70);overflow:hidden;box-shadow:inset 0 -3px #00000012}
+.cell.floor:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 19%,#7b4b2412 20% 22%,transparent 23% 100%)}
+.cell.wall{background:linear-gradient(145deg,#7b3628,#4a1f1c);border:2px solid #9e4b37;box-shadow:inset 0 4px #c46d52,inset 0 -4px #33110f}
+.cell.wall:before{content:"";position:absolute;inset:15% 8%;border-top:2px solid #e8a27455;border-bottom:2px solid #2a0e0d55;transform:skewY(-8deg)}
+.cell.target{background:radial-gradient(circle,#ffe7a1 0 25%,#d7a957 28% 47%,#9b5d31 50% 61%,#c88b4d 64%);box-shadow:inset 0 0 0 2px #ffe5a4,0 0 13px #ffcd5c50}
+.cell.target:before{content:"찜";position:absolute;inset:0;display:grid;place-items:center;font-weight:1000;font-size:clamp(9px,3vw,17px);color:#6e321e;text-shadow:0 1px #fff6}
+.actor{position:absolute;inset:7%;display:grid;place-items:center;z-index:2;filter:drop-shadow(0 5px 4px #0004);transition:transform .1s ease}
+.actor.box{border-radius:17px;background:linear-gradient(160deg,#fff7d8,#e7c477);border:2px solid #c18a32;box-shadow:inset 0 -5px #bd8b3842}
+.actor.box:before{content:"🥟";font-size:clamp(21px,7vw,42px);line-height:1}.actor.box.done{background:linear-gradient(160deg,#c8f4df,#69c899);border-color:#2e9c68;box-shadow:0 0 17px #61d9a777,inset 0 -5px #237c5544}
+.actor.player{border-radius:50%;background:linear-gradient(160deg,#fff6dd,#f1b64d);border:2px solid #fff0b1}.actor.player:before{content:"👩‍🍳";font-size:clamp(22px,7vw,42px);line-height:1}
+.ghost{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.25) drop-shadow(0 0 8px #ffe081)}}
+.center-badge{position:absolute;top:13px;left:50%;transform:translateX(-50%);z-index:4;padding:6px 10px;border-radius:999px;background:#0c382ddd;border:1px solid #64deb4;color:#9affdc;font-size:9px;font-weight:1000;letter-spacing:.08em;display:none}
+.center-badge.show{display:block}.toast{position:absolute;left:50%;bottom:13px;z-index:5;transform:translate(-50%,12px);opacity:0;padding:7px 11px;border-radius:11px;background:#24100fee;color:#fff;font-size:11px;font-weight:900;transition:.2s;white-space:nowrap;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+.controls{height:154px;padding:5px 10px calc(8px + var(--safe-bottom));display:grid;grid-template-columns:1fr 138px 1fr;gap:8px;align-items:center;background:linear-gradient(180deg,#25100fd8,#120707)}
+.side-actions{display:grid;gap:7px}.side-actions .btn{min-height:44px;font-size:11px;padding:8px 5px;border-radius:13px;box-shadow:none}
+.dpad{width:138px;height:138px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px}
+.dir{border-radius:13px;background:linear-gradient(#f7d681,#bc7832);color:#5b2115;font-size:24px;font-weight:1000;box-shadow:0 5px 0 #70401e;cursor:pointer;user-select:none}.dir:active{transform:translateY(3px);box-shadow:0 2px 0 #70401e}.dir.up{grid-column:2}.dir.left{grid-column:1;grid-row:2}.dir.down{grid-column:2;grid-row:2}.dir.right{grid-column:3;grid-row:2}.dpad .center{grid-column:2;grid-row:3;border-radius:13px;background:#401717;border:1px solid #ffffff18;display:grid;place-items:center;font-size:10px;color:#e4c5bc;font-weight:900}
+
+/* OVERLAYS */
+.overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:#100708d9;backdrop-filter:blur(8px)}.overlay.show{display:flex}
+.card{width:min(390px,100%);max-height:88dvh;overflow:auto;text-align:center;padding:22px;border-radius:24px;background:linear-gradient(155deg,#562021,#210d0f);border:1px solid #ffffff22;box-shadow:0 24px 65px #0009}
+.card h2{margin:0 0 8px;font-size:30px;letter-spacing:-.055em}.card p{font-size:13px;line-height:1.55;color:#ead5ce}.card-actions{display:grid;gap:8px;margin-top:14px}.how{display:grid;gap:7px;text-align:left;margin:13px 0}.how div{display:grid;grid-template-columns:38px 1fr;gap:9px;align-items:center;padding:9px;border-radius:12px;background:#ffffff0b;border:1px solid #ffffff12}.how b{font-size:12px;color:#ffe09a}.how span{font-size:11px;color:#dec7c0;line-height:1.45}.how i{font-style:normal;font-size:22px;text-align:center}
+.result-big{font-size:52px;font-weight:1000;color:#ffd36d;line-height:1;margin:8px 0}.stars{font-size:30px;letter-spacing:4px}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:25}.piece{position:absolute;top:-20px;width:9px;height:16px;border-radius:3px;animation:fall 1.7s linear forwards}@keyframes fall{to{transform:translateY(110dvh) rotate(720deg)}}
+@media (max-height:670px){#home .hero{height:128px}.steamer{width:160px;height:61px}.dumpling{width:105px;height:79px;top:18px}.dumpling .eye{top:44px}.dumpling .mouth{top:57px}.lead{margin-bottom:8px}.genre{margin-bottom:8px}#home h1{font-size:38px}.controls{height:132px}.dpad{width:118px;height:118px}.controls{grid-template-columns:1fr 118px 1fr}.top{height:66px}.stat{height:43px}.icon-btn{width:43px;height:43px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen active" aria-label="게임 시작 화면">
+    <div class="home-wrap">
+      <div class="badge">CHO UN NI · GAME V8</div>
+      <div class="hero" aria-hidden="true">
+        <div class="steam s1"></div><div class="steam s2"></div><div class="steam s3"></div>
+        <div class="steamer"></div>
+        <div class="dumpling"><i class="eye e1"></i><i class="eye e2"></i><i class="mouth"></i></div>
+      </div>
+      <h1>초언니<span>찜기 퍼즐</span></h1>
+      <p class="lead">만두 바구니를 밀어서 모든 찜기 자리에 정확히 올려 주세요. 빠른 액션 대신 <b>한 수씩 생각하는 창고 퍼즐</b>입니다.</p>
+      <div class="genre"><span>🧩 소코반형 퍼즐</span><span>👆 한 손 조작</span><span>🧠 8 스테이지</span><span>🤖 자동 시범</span></div>
+      <div class="home-actions">
+        <button class="btn btn-primary wide" id="startBtn">🥟 게임 시작</button>
+        <button class="btn btn-auto" id="demoBtn">🤖 자동 시범</button>
+        <button class="btn btn-soft" id="howBtn">❓ 게임 방법</button>
+      </div>
+      <a class="store-link" href="https://windul2.github.io/ChoUnNi_V8/" target="_blank" rel="noopener">🏠 초언니만두 V8 매장 페이지 보기</a>
+      <div class="micro">스와이프 · 방향키 · WASD 지원 · 진행 기록은 이 기기에 저장됩니다.</div>
+    </div>
+  </section>
+
+  <section id="game" class="screen" aria-label="게임 화면">
+    <div class="top">
+      <div class="stats">
+        <div class="stat"><small>STAGE</small><b id="levelText">1 / 8</b></div>
+        <div class="stat"><small>MOVE</small><b id="moveText">0</b></div>
+        <div class="stat"><small>BEST</small><b id="bestText">-</b></div>
+      </div>
+      <button class="icon-btn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
+      <button class="icon-btn" id="pauseBtn" aria-label="일시정지">Ⅱ</button>
+    </div>
+    <div class="board-wrap">
+      <div id="autoBadge" class="center-badge">🤖 자동 시범 재생 중</div>
+      <div id="board" aria-label="찜기 퍼즐 보드"></div>
+      <div id="toast" class="toast"></div>
+    </div>
+    <div class="controls">
+      <div class="side-actions">
+        <button class="btn btn-soft" id="undoBtn">↶ 한 수 취소</button>
+        <button class="btn btn-soft" id="restartBtn">↻ 다시 시작</button>
+      </div>
+      <div class="dpad" aria-label="방향 조작">
+        <button class="dir up" data-dir="U">▲</button>
+        <button class="dir left" data-dir="L">◀</button>
+        <button class="dir down" data-dir="D">▼</button>
+        <button class="dir right" data-dir="R">▶</button>
+        <div class="center">PUSH</div>
+      </div>
+      <div class="side-actions">
+        <button class="btn btn-auto" id="autoBtn">🤖 자동 시범</button>
+        <button class="btn btn-soft" id="homeBtn">⌂ 처음으로</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="overlay" id="howModal">
+    <div class="card">
+      <h2>게임 방법</h2>
+      <p>주방장 👩‍🍳을 움직여 만두 바구니 🥟를 <b>찜기 자리</b>까지 밀어 넣으면 됩니다.</p>
+      <div class="how">
+        <div><i>☝️</i><span><b>이동</b> 화면을 스와이프하거나 방향 버튼을 누르세요.</span></div>
+        <div><i>🥟</i><span><b>밀기</b> 바구니 앞에서 이동하면 한 칸 밀립니다. 당길 수는 없습니다.</span></div>
+        <div><i>♨️</i><span><b>완성</b> 모든 바구니가 찜기 자리에 올라가면 스테이지 성공입니다.</span></div>
+        <div><i>🤖</i><span><b>자동 시범</b> 막히면 컴퓨터가 현재 스테이지의 해답을 실제로 플레이합니다.</span></div>
+      </div>
+      <button class="btn btn-primary" id="closeHow">확인</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="pauseModal">
+    <div class="card">
+      <h2>잠시 정지</h2>
+      <p>현재 퍼즐 상태는 그대로 유지됩니다.</p>
+      <div class="card-actions">
+        <button class="btn btn-primary" id="resumeBtn">계속하기</button>
+        <button class="btn btn-auto" id="pauseAutoBtn">🤖 자동 시범</button>
+        <a class="btn btn-green" href="https://windul2.github.io/ChoUnNi_V8/" target="_blank" rel="noopener">🏠 매장 페이지 V8</a>
+        <button class="btn btn-soft" id="pauseHomeBtn">처음으로</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="resultModal">
+    <div class="card">
+      <div class="stars" id="stars">⭐⭐⭐</div>
+      <h2 id="resultTitle">찜기 완성!</h2>
+      <div class="result-big" id="resultMoves">0수</div>
+      <p id="resultCopy">정성스럽게 빚은 만두가 찜기에 모두 들어갔습니다.</p>
+      <div class="card-actions">
+        <button class="btn btn-primary" id="nextBtn">다음 스테이지</button>
+        <button class="btn btn-soft" id="resultRetryBtn">다시 도전</button>
+        <a class="btn btn-green" href="https://windul2.github.io/ChoUnNi_V8/" target="_blank" rel="noopener">🏠 초언니만두 V8 보기</a>
+        <button class="btn btn-soft" id="resultHomeBtn">처음으로</button>
+      </div>
+    </div>
+  </div>
+  <div class="confetti" id="confetti"></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const LEVELS=[
+ ["#######","#.....#","#..T..#","#..B..#","#..P..#","#.....#","#######"],
+ ["#######","#.T.T.#","#.B.B.#","#..P..#","#.....#","#.....#","#######"],
+ ["#######","#..T..#","#..#..#","#..B..#","#.P...#","#.....#","#######"],
+ ["#######","#.T.T.#","#.....#","#.B#B.#","#..P..#","#.....#","#######"],
+ ["#######","#..T..#","#..T..#","#.BB..#","#..#..#","#..P..#","#######"],
+ ["#######","#.T.T.#","#.....#","#.B.B.#","#.#.#.#","#..P..#","#######"],
+ ["#######","#T...T#","#.....#","#.B.B.#","#..#..#","#..P..#","#######"],
+ ["#######","#.T.T.#","#..#..#","#.B.B.#","#.....#","#..P..#","#######"]
+];
+const DIR={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]};
+const $=s=>document.querySelector(s); const $$=s=>[...document.querySelectorAll(s)];
+const home=$('#home'), game=$('#game'), board=$('#board');
+const howModal=$('#howModal'), pauseModal=$('#pauseModal'), resultModal=$('#resultModal');
+const autoBadge=$('#autoBadge'), toast=$('#toast');
+let levelIndex=0, player=[0,0], boxes=new Set(), walls=new Set(), targets=new Set();
+let moves=0, history=[], paused=false, autoTimer=null, autoMode=false, soundOn=true, audioCtx=null, touchStart=null;
+
+function key(r,c){return r+','+c} function unkey(k){return k.split(',').map(Number)}
+function parseLevel(idx){
+  stopAuto(); history=[]; moves=0; boxes=new Set(); walls=new Set(); targets=new Set();
+  const map=LEVELS[idx];
+  map.forEach((row,r)=>[...row].forEach((ch,c)=>{
+    if(ch==='#')walls.add(key(r,c)); else if(ch==='T')targets.add(key(r,c)); else if(ch==='B')boxes.add(key(r,c)); else if(ch==='P')player=[r,c];
+  }));
+  board.style.setProperty('--rows',map.length); board.style.setProperty('--cols',map[0].length);
+  updateHud(); render();
+}
+function render(){
+  const map=LEVELS[levelIndex], frag=document.createDocumentFragment(); board.textContent='';
+  for(let r=0;r<map.length;r++)for(let c=0;c<map[0].length;c++){
+    const k=key(r,c), cell=document.createElement('div'); cell.className='cell ';
+    if(walls.has(k)) cell.className+='wall'; else if(targets.has(k)) cell.className+='target'; else cell.className+='floor';
+    if(boxes.has(k)){const a=document.createElement('div');a.className='actor box'+(targets.has(k)?' done':'');cell.appendChild(a)}
+    if(player[0]===r&&player[1]===c){const a=document.createElement('div');a.className='actor player'+(autoMode?' ghost':'');cell.appendChild(a)}
+    frag.appendChild(cell);
+  }
+  board.appendChild(frag);
+}
+function updateHud(){
+  $('#levelText').textContent=`${levelIndex+1} / ${LEVELS.length}`; $('#moveText').textContent=moves;
+  const best=localStorage.getItem('choUnNiPuzzleBest'+levelIndex); $('#bestText').textContent=best||'-';
+}
+function snapshot(){return {player:[...player],boxes:[...boxes],moves}}
+function restore(s){player=[...s.player];boxes=new Set(s.boxes);moves=s.moves;updateHud();render()}
+function move(dir,fromAuto=false){
+  if(paused||resultModal.classList.contains('show')||(!fromAuto&&autoMode))return false;
+  const [dr,dc]=DIR[dir], nr=player[0]+dr,nc=player[1]+dc,nk=key(nr,nc); if(walls.has(nk)){beep(110,.04,'square',.035);return false}
+  const before=snapshot();
+  if(boxes.has(nk)){
+    const br=nr+dr,bc=nc+dc,bk=key(br,bc); if(walls.has(bk)||boxes.has(bk)){beep(100,.05,'square',.04);return false}
+    boxes.delete(nk);boxes.add(bk); beep(targets.has(bk)?620:260,.055,'triangle',.045);
+  } else beep(180,.025,'sine',.02);
+  history.push(before); if(history.length>80)history.shift(); player=[nr,nc];moves++;updateHud();render();
+  if(isSolved()) setTimeout(win,120); return true;
+}
+function undo(){if(autoMode||!history.length)return;restore(history.pop());beep(170,.05,'sine',.025)}
+function isSolved(){return boxes.size>0&&[...boxes].every(b=>targets.has(b))}
+function restart(){stopAuto();parseLevel(levelIndex);hide(resultModal);paused=false;beep(220,.07,'triangle',.025)}
+function show(el){el.classList.add('show')}function hide(el){el.classList.remove('show')}
+function showGame(idx=levelIndex){levelIndex=Math.max(0,Math.min(idx,LEVELS.length-1));home.classList.remove('active');game.classList.add('active');paused=false;parseLevel(levelIndex);beep(360,.08,'triangle',.035)}
+function goHome(){stopAuto();hide(pauseModal);hide(resultModal);game.classList.remove('active');home.classList.add('active');paused=false}
+function win(){
+  stopAuto();const old=Number(localStorage.getItem('choUnNiPuzzleBest'+levelIndex)||0);if(!old||moves<old)localStorage.setItem('choUnNiPuzzleBest'+levelIndex,moves);
+  const par=[1,6,9,9,18,34,15,10][levelIndex]||moves; const rating=moves<=par?3:moves<=Math.ceil(par*1.6)?2:1;
+  $('#stars').textContent='⭐'.repeat(rating)+'☆'.repeat(3-rating);$('#resultMoves').textContent=moves+'수';
+  $('#resultTitle').textContent=levelIndex===LEVELS.length-1?'전 스테이지 완성!':'찜기 완성!';
+  $('#resultCopy').textContent=levelIndex===LEVELS.length-1?'모든 만두 바구니를 정성스럽게 찜기에 올렸습니다.':'좋습니다! 다음 주방 퍼즐에 도전해 보세요.';
+  $('#nextBtn').textContent=levelIndex===LEVELS.length-1?'1단계부터 다시':'다음 스테이지';updateHud();confetti();show(resultModal);beep(740,.12,'sine',.05);setTimeout(()=>beep(980,.16,'triangle',.045),120)
+}
+function next(){hide(resultModal);showGame(levelIndex===LEVELS.length-1?0:levelIndex+1)}
+function toastMsg(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>toast.classList.remove('show'),1200)}
+
+function solveCurrent(){
+  const map=LEVELS[levelIndex], h=map.length,w=map[0].length,startBoxes=[...boxes].sort(),startP=[...player];
+  const queue=[{p:startP,b:startBoxes,path:''}], seen=new Set([startP.join(',')+'|'+startBoxes.join(';')]); let qi=0,limit=70000;
+  while(qi<queue.length&&seen.size<limit){
+    const cur=queue[qi++], bset=new Set(cur.b); if(cur.b.every(x=>targets.has(x)))return cur.path;
+    for(const d of ['U','D','L','R']){
+      const [dr,dc]=DIR[d],nr=cur.p[0]+dr,nc=cur.p[1]+dc,nk=key(nr,nc);if(walls.has(nk))continue;
+      let nb=cur.b;
+      if(bset.has(nk)){
+        const bk=key(nr+dr,nc+dc);if(walls.has(bk)||bset.has(bk))continue;
+        nb=cur.b.filter(x=>x!==nk);nb.push(bk);nb.sort();
+      }
+      const sig=nr+','+nc+'|'+nb.join(';');if(seen.has(sig))continue;seen.add(sig);queue.push({p:[nr,nc],b:nb,path:cur.path+d});
+    }
+  }return '';
+}
+function startAuto(){
+  if(autoMode)return;hide(pauseModal);paused=false;const path=solveCurrent();if(!path){toastMsg('이 상태에서는 자동 해답을 찾지 못했습니다.');return}
+  autoMode=true;autoBadge.classList.add('show');render();let i=0;
+  autoTimer=setInterval(()=>{if(i>=path.length){stopAuto();return}move(path[i++],true)},300);
+}
+function stopAuto(){if(autoTimer)clearInterval(autoTimer);autoTimer=null;autoMode=false;autoBadge.classList.remove('show');if(game.classList.contains('active'))render()}
+function demoFromHome(){showGame(1);setTimeout(startAuto,350)}
+
+function beep(freq=300,dur=.05,type='sine',vol=.03){
+  if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}
+}
+function confetti(){const host=$('#confetti');host.textContent='';const colors=['#ffd36b','#ff7468','#74d6ae','#9b7ce0','#fff0be'];for(let i=0;i<34;i++){const p=document.createElement('i');p.className='piece';p.style.left=Math.random()*100+'%';p.style.background=colors[i%colors.length];p.style.animationDelay=Math.random()*.45+'s';p.style.transform=`rotate(${Math.random()*180}deg)`;host.appendChild(p)}setTimeout(()=>host.textContent='',2300)}
+
+$('#startBtn').onclick=()=>showGame(0);$('#demoBtn').onclick=demoFromHome;$('#howBtn').onclick=()=>show(howModal);$('#closeHow').onclick=()=>hide(howModal);
+$('#pauseBtn').onclick=()=>{stopAuto();paused=true;show(pauseModal)};$('#resumeBtn').onclick=()=>{paused=false;hide(pauseModal)};$('#pauseAutoBtn').onclick=()=>startAuto();
+$('#homeBtn').onclick=goHome;$('#pauseHomeBtn').onclick=goHome;$('#resultHomeBtn').onclick=goHome;$('#restartBtn').onclick=restart;$('#resultRetryBtn').onclick=()=>{hide(resultModal);restart()};
+$('#undoBtn').onclick=undo;$('#autoBtn').onclick=()=>autoMode?stopAuto():startAuto();$('#nextBtn').onclick=next;
+$('#soundBtn').onclick=()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)beep(420,.06,'triangle',.03)};
+$$('.dir').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();move(b.dataset.dir)})});
+
+board.addEventListener('pointerdown',e=>{touchStart=[e.clientX,e.clientY]});
+board.addEventListener('pointerup',e=>{if(!touchStart)return;const dx=e.clientX-touchStart[0],dy=e.clientY-touchStart[1];touchStart=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))});
+window.addEventListener('keydown',e=>{const m={ArrowUp:'U',w:'U',W:'U',ArrowDown:'D',s:'D',S:'D',ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};if(m[e.key]){e.preventDefault();move(m[e.key])}if(e.key==='Escape'&&game.classList.contains('active')){paused=!paused;paused?show(pauseModal):hide(pauseModal)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.classList.contains('active')){stopAuto();paused=true;show(pauseModal)}});
+})();
+</script>
+</body>
+</html>
